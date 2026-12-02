@@ -1,0 +1,117 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if is_edit %}Edit Book — {{ book.title }}{% else %}List a Book{% endif %} — Community Library
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-page-wrap">
+    <div class="surface-card">
+      <div class="section-kicker">{% if is_edit %}Update Listing{% else %}Share With the Community{% endif %}</div>
+      <h1>{% if is_edit %}Edit &ldquo;{{ book.title }}&rdquo;{% else %}List a New Book{% endif %}</h1>
+      <p class="page-subtitle" style="margin-bottom: 1.75rem;">
+        Provide accurate edition, copy count, and ISBN-10 or ISBN-13 details so learners can discover your book.
+      </p>
+
+      <form method="post" enctype="multipart/form-data" novalidate data-validate-form="true">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.title.id_for_label }}" class="form-label">Book Title</label>
+          {{ form.title }}
+          {{ form.title.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.author.id_for_label }}" class="form-label">Author</label>
+          {{ form.author }}
+          {{ form.author.errors }}
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="{{ form.isbn.id_for_label }}" class="form-label">ISBN (10 or 13 digits)</label>
+            {{ form.isbn }}
+            <small class="form-hint">Hyphens are stripped automatically. Example: 9780132350884 or 0132350882.</small>
+            {{ form.isbn.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.availability.id_for_label }}" class="form-label">Availability Status</label>
+            {{ form.availability }}
+            {{ form.availability.errors }}
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="{{ form.edition.id_for_label }}" class="form-label">Edition</label>
+            {{ form.edition }}
+            <small class="form-hint">Positive whole number (1–500).</small>
+            {{ form.edition.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.copies.id_for_label }}" class="form-label">Number of Copies</label>
+            {{ form.copies }}
+            <small class="form-hint">Positive whole number (1–1000).</small>
+            {{ form.copies.errors }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+          {{ form.description }}
+          {{ form.description.errors }}
+        </div>
+
+        <section class="cover-upload-panel" aria-labelledby="coverUploadHeading">
+          <div class="cover-upload-preview">
+            {% if is_edit and book.cover_image %}
+              <img
+                src="{{ book.cover_image.url }}"
+                data-original-src="{{ book.cover_image.url }}"
+                alt="Current cover for {{ book.title }}"
+                id="bookCoverPreview"
+              >
+            {% else %}
+              <img
+                src="{% static 'books/images/book-placeholder.svg' %}"
+                data-original-src="{% static 'books/images/book-placeholder.svg' %}"
+                alt="Book cover preview placeholder"
+                id="bookCoverPreview"
+              >
+            {% endif %}
+          </div>
+          <div class="cover-upload-control">
+            <h2 id="coverUploadHeading">Add a book cover</h2>
+            <label for="{{ form.cover_image.id_for_label }}" class="form-label">
+              {{ form.cover_image.label }}
+            </label>
+            {{ form.cover_image }}
+            <small class="form-hint">{{ form.cover_image.help_text }}</small>
+            {{ form.cover_image.errors }}
+          </div>
+        </section>
+
+        <div class="detail-actions">
+          <button type="submit" class="btn btn-primary">
+            {% if is_edit %}Save Changes{% else %}Publish Book Listing{% endif %}
+          </button>
+          {% if is_edit %}
+            <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">Cancel</a>
+          {% else %}
+            <a href="{% url 'book_list' %}" class="btn btn-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

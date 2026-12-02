@@ -1,0 +1,163 @@
+{% extends 'books/base.html' %}
+
+{% block title %}My Profile — {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Member Profile</h1>
+      <p class="page-subtitle">Manage your profile photo, listed books, and borrowing activity.</p>
+    </div>
+    <a href="{% url 'book_create' %}" class="btn btn-primary">+ List a Book</a>
+  </div>
+
+  <div class="profile-grid">
+    <!-- Left Column: User Profile & Photo Upload -->
+    <aside class="surface-card profile-summary-card">
+      <div class="profile-avatar-wrap">
+        {% if profile.profile_image %}
+          <img
+            src="{{ profile.profile_image.url }}"
+            alt="{{ user.username }}'s profile image"
+            class="avatar-circle avatar-lg"
+            id="avatarPreviewImg"
+          >
+        {% else %}
+          <img
+            alt="Profile preview"
+            class="avatar-circle avatar-lg"
+            id="avatarPreviewImg"
+            style="display: none;"
+          >
+          <span class="avatar-circle avatar-lg" id="avatarPreviewInitials" aria-hidden="true">
+            {{ user.username|slice:":1"|upper }}
+          </span>
+        {% endif %}
+      </div>
+
+      <h2 class="profile-username">{{ user.username }}</h2>
+      <p class="profile-email">{{ user.email|default:"No email provided" }}</p>
+
+      <form method="post" enctype="multipart/form-data" style="text-align: left;">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.profile_image.id_for_label }}" class="form-label">
+            {% if profile.profile_image %}Replace Profile Photo{% else %}Upload Profile Photo{% endif %}
+          </label>
+          {{ form.profile_image }}
+          <small class="form-hint">Accepted formats: JPG, JPEG, PNG, WEBP. Max size: 2 MB.</small>
+          {{ form.profile_image.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Photo</button>
+      </form>
+
+      {% if profile.profile_image %}
+        <form
+          method="post"
+          action="{% url 'profile_remove_photo' %}"
+          onsubmit="return confirm('Remove your profile photo?');"
+        >
+          {% csrf_token %}
+          <button type="submit" class="btn btn-remove-photo" style="width: 100%;">Remove Photo</button>
+        </form>
+      {% endif %}
+    </aside>
+
+    <!-- Right Column: Listed Books & Requests -->
+    <div class="dashboard-stack">
+      <section class="surface-card">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <h2 class="section-title" style="font-size: 1.4rem;">My Listed Books ({{ my_books|length }})</h2>
+          <a href="{% url 'book_create' %}" class="btn btn-sage btn-sm">Add New</a>
+        </div>
+
+        {% if my_books %}
+          <div class="request-list">
+            {% for book in my_books %}
+              <div class="compact-book-row">
+                <div>
+                  <a href="{% url 'book_detail' book.pk %}"><strong>{{ book.title }}</strong></a>
+                  <div class="owner-chip">by {{ book.author }} &middot; ISBN {{ book.isbn }}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span class="status-badge badge-{{ book.availability|lower }}">{{ book.availability }}</span>
+                  <a href="{% url 'book_update' book.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                  <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-subtitle">You haven&rsquo;t listed any books yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="surface-card">
+        <h2 class="section-title" style="font-size: 1.4rem; margin-bottom: 1rem;">
+          Requests I Sent ({{ sent_requests|length }})
+        </h2>
+        {% if sent_requests %}
+          <div class="request-list">
+            {% for req in sent_requests %}
+              <div class="request-item">
+                <div class="request-item-head">
+                  <a href="{% url 'book_detail' req.book.pk %}"><strong>{{ req.book.title }}</strong></a>
+                  <span class="status-badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                </div>
+                <div class="owner-chip">{{ req.request_type }} request to {{ req.book.owner.username }} &middot; {{ req.created_at|date:"M d, Y" }}</div>
+                <p style="margin: 0.4rem 0 0;">{{ req.message }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-subtitle">You haven&rsquo;t submitted any borrow or exchange requests yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="surface-card">
+        <h2 class="section-title" style="font-size: 1.4rem; margin-bottom: 1rem;">
+          Requests Received ({{ received_requests|length }})
+        </h2>
+        {% if received_requests %}
+          <div class="request-list">
+            {% for req in received_requests %}
+              <div class="request-item">
+                <div class="request-item-head">
+                  <span>
+                    <strong>{{ req.requester.username }}</strong> requested
+                    <a href="{% url 'book_detail' req.book.pk %}"><strong>{{ req.book.title }}</strong></a>
+                  </span>
+                  <span class="status-badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                </div>
+                <div class="owner-chip">{{ req.request_type }} request &middot; {{ req.created_at|date:"M d, Y H:i" }}</div>
+                <p style="margin: 0.4rem 0 0;"><strong>Message:</strong> {{ req.message }}</p>
+                {% if req.status == 'Pending' %}
+                  <div class="request-actions">
+                    <form method="post" action="{% url 'accept_book_request' req.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                    </form>
+                    <form method="post" action="{% url 'reject_book_request' req.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-subtitle">No incoming requests for your books yet.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

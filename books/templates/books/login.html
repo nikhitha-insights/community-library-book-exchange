@@ -1,0 +1,61 @@
+{% extends 'books/base.html' %}
+
+{% block title %}Sign In — Community Library &amp; Book Exchange Hub{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-split">
+      <div class="auth-visual">
+        <div>
+          <span class="hero-eyebrow" style="background: rgba(255,255,255,0.12); color: #fffdf8;">Member Access</span>
+          <h2>Welcome Back to the Reading Room</h2>
+          <p>
+            Sign in to list your academic books, request textbooks from peers, and manage your shared collection.
+          </p>
+          <ul class="auth-highlights">
+            <li>Share textbooks across courses and semesters</li>
+            <li>Track Borrow and Exchange requests in one dashboard</li>
+            <li>Keep your reading profile updated</li>
+          </ul>
+        </div>
+        <small style="opacity: 0.75;">Community Library &amp; Book Exchange Hub</small>
+      </div>
+
+      <div class="auth-panel">
+        <h1>Sign In</h1>
+        <p class="page-subtitle" style="margin-bottom: 1.5rem;">Enter your account credentials to continue.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Sign In</button>
+        </form>
+
+        <div class="auth-switch">
+          New to Community Library? <a href="{% url 'signup' %}"><strong>Create an account</strong></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

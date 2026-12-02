@@ -1,0 +1,137 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}Explore Books — Community Library &amp; Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Explore the Book Catalog</h1>
+      <p class="page-subtitle">Browse peer-shared textbooks, reference volumes, and study guides.</p>
+    </div>
+    <a href="{% url 'book_create' %}" class="btn btn-primary">+ List a Book</a>
+  </div>
+
+  <div class="search-panel">
+    <form method="get" action="{% url 'book_list' %}" class="search-form">
+      <div class="search-input-wrap">
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          class="search-input"
+          placeholder="Search by book title or author..."
+          aria-label="Search by title or author"
+        >
+      </div>
+      <select name="availability" class="filter-select" aria-label="Filter by availability">
+        <option value="">All Statuses</option>
+        {% for val, label in availability_choices %}
+          <option value="{{ val }}" {% if availability_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if query or availability_filter %}
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="results-summary">
+    Showing <strong>{{ books|length }}</strong> of <strong>{{ total_results }}</strong> book{{ total_results|pluralize }}
+    {% if query %}matching &ldquo;<strong>{{ query }}</strong>&rdquo;{% endif %}
+    {% if availability_filter %}with status <strong>{{ availability_filter }}</strong>{% endif %}
+  </div>
+
+  {% if books %}
+    <div class="books-grid">
+      {% for book in books %}
+        <article class="book-card">
+          <div>
+            <div class="book-cover-frame">
+              {% if book.cover_image %}
+                <img class="book-cover" data-book-cover data-fallback="{% static 'books/images/book-placeholder.svg' %}" src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" loading="lazy" decoding="async">
+              {% else %}
+                <img class="book-cover" src="{% static 'books/images/book-placeholder.svg' %}" alt="Cover placeholder for {{ book.title }}" loading="lazy" decoding="async">
+              {% endif %}
+            </div>
+            <div class="book-card-top">
+              <span class="book-spine-tag">Edition {{ book.edition }}</span>
+              <span class="status-badge badge-{{ book.availability|lower }}">{{ book.availability }}</span>
+            </div>
+            <h2 class="book-title">{{ book.title }}</h2>
+            <p class="book-author">by {{ book.author }}</p>
+
+            <div class="book-meta-list">
+              <div class="meta-item">
+                <span class="meta-label">ISBN</span>
+                <span class="meta-value">{{ book.isbn }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Available Copies</span>
+                <span class="meta-value">{{ book.copies }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="book-card-footer">
+            <span class="owner-chip">Owner: <strong>{{ book.owner.username }}</strong></span>
+            <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View Details</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination-nav" aria-label="Book catalog pagination">
+        {% if page_obj.has_previous %}
+          <a
+            href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if availability_filter %}&availability={{ availability_filter|urlencode }}{% endif %}"
+            class="page-link"
+          >Previous</a>
+        {% else %}
+          <span class="page-link disabled">Previous</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="page-link active" aria-current="page">{{ num }}</span>
+          {% else %}
+            <a
+              href="?page={{ num }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if availability_filter %}&availability={{ availability_filter|urlencode }}{% endif %}"
+              class="page-link"
+            >{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a
+            href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if availability_filter %}&availability={{ availability_filter|urlencode }}{% endif %}"
+            class="page-link"
+          >Next</a>
+        {% else %}
+          <span class="page-link disabled">Next</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h3>No Matching Books Found</h3>
+      {% if query or availability_filter %}
+        <p>No books matched your current search or filter criteria. Try another title, author, or reset your filters.</p>
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Reset Search</a>
+      {% else %}
+        <p>The library catalog is currently empty. Share a textbook with the community to get started.</p>
+        <a href="{% url 'book_create' %}" class="btn btn-primary">List the First Book</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

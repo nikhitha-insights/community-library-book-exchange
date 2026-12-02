@@ -1,0 +1,62 @@
+{% extends 'books/base.html' %}
+
+{% block title %}Request {{ book.title }} — Community Library{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-page-wrap">
+    <div class="surface-card">
+      <div class="section-kicker">Peer-to-Peer Request</div>
+      <h1>Request Borrow or Exchange</h1>
+      <p class="page-subtitle" style="margin-bottom: 1.5rem;">
+        Send a request directly to <strong>{{ book.owner.username }}</strong> for this title.
+      </p>
+
+      <div class="book-meta-list" style="margin-bottom: 1.5rem;">
+        <div class="meta-item">
+          <span class="meta-label">Book Title</span>
+          <span class="meta-value">{{ book.title }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Author</span>
+          <span class="meta-value">{{ book.author }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">ISBN / Edition</span>
+          <span class="meta-value">{{ book.isbn }} &middot; Ed. {{ book.edition }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Current Status</span>
+          <span class="meta-value">{{ book.availability }} ({{ book.copies }} cop{{ book.copies|pluralize:"y,ies" }})</span>
+        </div>
+      </div>
+
+      <form method="post" novalidate data-validate-form="true">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.request_type.id_for_label }}" class="form-label">Request Type</label>
+          {{ form.request_type }}
+          {{ form.request_type.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.message.id_for_label }}" class="form-label">Message to Owner</label>
+          {{ form.message }}
+          <small class="form-hint">Share when you need the book or what book you are offering to exchange.</small>
+          {{ form.message.errors }}
+        </div>
+
+        <div class="detail-actions">
+          <button type="submit" class="btn btn-primary">Submit Request</button>
+          <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">Back to Book</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

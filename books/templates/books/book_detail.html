@@ -1,0 +1,118 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} — Community Library &amp; Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{% url 'home' %}">Home</a> &rsaquo;
+    <a href="{% url 'book_list' %}">Explore Books</a> &rsaquo;
+    <span>{{ book.title }}</span>
+  </div>
+
+  <div class="detail-layout">
+    <article class="surface-card">
+      <div class="detail-intro">
+        <div class="detail-cover-frame">
+          {% if book.cover_image %}
+            <img class="book-cover" data-book-cover data-fallback="{% static 'books/images/book-placeholder.svg' %}" src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" decoding="async">
+          {% else %}
+            <img class="book-cover" src="{% static 'books/images/book-placeholder.svg' %}" alt="Cover placeholder for {{ book.title }}" decoding="async">
+          {% endif %}
+        </div>
+        <div class="detail-intro-content">
+          <div class="detail-header">
+            <div>
+              <h1 class="detail-title">{{ book.title }}</h1>
+              <p class="detail-author">by {{ book.author }}</p>
+            </div>
+            <span class="status-badge badge-{{ book.availability|lower }}">{{ book.availability }}</span>
+          </div>
+
+          <div class="detail-specs">
+            <div class="meta-item">
+              <span class="meta-label">ISBN</span>
+              <span class="meta-value">{{ book.isbn }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Edition</span>
+              <span class="meta-value">Edition {{ book.edition }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Copies</span>
+              <span class="meta-value">{{ book.copies }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>About This Book</h3>
+      <div class="detail-description">{{ book.description }}</div>
+
+      <div class="detail-actions">
+        {% if user.is_authenticated %}
+          {% if user == book.owner %}
+            <a href="{% url 'book_update' book.pk %}" class="btn btn-primary">Edit Listing</a>
+            <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger">Delete Listing</a>
+          {% else %}
+            <a href="{% url 'request_book' book.pk %}" class="btn btn-primary">Request Borrow / Exchange</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}?next={% url 'request_book' book.pk %}" class="btn btn-primary">Sign In to Request Borrow / Exchange</a>
+        {% endif %}
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">Back to Catalog</a>
+      </div>
+    </article>
+
+    <aside class="dashboard-stack">
+      <div class="surface-card">
+        <h3>Listed By</h3>
+        <div class="owner-box">
+          {% if owner_profile and owner_profile.profile_image %}
+            <img src="{{ owner_profile.profile_image.url }}" alt="{{ book.owner.username }}'s avatar" class="avatar-circle">
+          {% else %}
+            <span class="avatar-circle" aria-hidden="true">{{ book.owner.username|slice:":1"|upper }}</span>
+          {% endif %}
+          <div>
+            <strong>{{ book.owner.username }}</strong>
+            <div class="owner-chip">Member since {{ book.owner.date_joined|date:"M Y" }}</div>
+            <div class="owner-chip">Listed on {{ book.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+
+        {% if user_existing_request %}
+          <div class="alert alert-info" role="status">
+            <span>
+              You submitted a <strong>{{ user_existing_request.request_type }}</strong> request
+              ({{ user_existing_request.status }}).
+            </span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if book_requests is not None %}
+        <div class="surface-card">
+          <h3>Requests for This Book ({{ book_requests|length }})</h3>
+          {% if book_requests %}
+            <div class="request-list">
+              {% for req in book_requests %}
+                <div class="request-item">
+                  <div class="request-item-head">
+                    <strong>{{ req.requester.username }} &middot; {{ req.request_type }}</strong>
+                    <span class="status-badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                  </div>
+                  <p style="margin: 0.35rem 0;">{{ req.message }}</p>
+                  <small class="owner-chip">{{ req.created_at|date:"M d, Y H:i" }}</small>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="page-subtitle">No borrow or exchange requests received yet.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

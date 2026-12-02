@@ -1,0 +1,181 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}Community Library &amp; Book Exchange Hub — Home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-card">
+      <div class="hero-main">
+        <span class="hero-eyebrow">Academic Book Sharing Network</span>
+        <h1 class="hero-title">Knowledge is Better When Shared.</h1>
+        <p class="hero-subtitle">
+          Discover academic resources, exchange textbooks and connect with fellow learners.
+        </p>
+        <div class="hero-actions">
+          <a href="{% url 'book_list' %}" class="btn btn-primary btn-lg">Browse Books</a>
+          <a href="{% url 'book_create' %}" class="btn btn-secondary btn-lg">List Your Book</a>
+        </div>
+        <img
+          class="hero-photo"
+          src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&amp;fit=crop&amp;w=1200&amp;q=80"
+          alt="Sunlit shelves filled with books in a welcoming library"
+          fetchpriority="high"
+        >
+      </div>
+
+      <div class="hero-side">
+        <aside class="hero-visual" aria-label="Library Highlights">
+          <div class="hero-visual-badge">Digital Reading Room</div>
+          <blockquote class="hero-quote">
+            &ldquo;A shared textbook multiplies its value with every reader who turns its pages.&rdquo;
+          </blockquote>
+          <div class="hero-mini-list">
+            <div class="hero-mini-item">
+              <span class="hero-mini-label"><span class="hero-mini-dot"></span>Verified ISBN-10 &amp; ISBN-13 Catalog</span>
+              <span class="hero-mini-value">Active</span>
+            </div>
+            <div class="hero-mini-item">
+              <span class="hero-mini-label"><span class="hero-mini-dot"></span>Direct Borrow &amp; Exchange Requests</span>
+              <span class="hero-mini-value">Peer-to-Peer</span>
+            </div>
+            <div class="hero-mini-item">
+              <span class="hero-mini-label"><span class="hero-mini-dot"></span>Live Availability Tracking</span>
+              <span class="hero-mini-value">Real-time</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="stats-grid" aria-label="Library Statistics">
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.total_books }}</div>
+        <div class="stat-label">Cataloged Books</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.available_books }}</div>
+        <div class="stat-label">Ready to Borrow</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.community_members }}</div>
+        <div class="stat-label">Community Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.total_requests }}</div>
+        <div class="stat-label">Borrow &amp; Exchange Requests</div>
+      </div>
+    </div>
+
+    <!-- Featured Book Listings -->
+    <div class="section-block">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Ready for Circulation</div>
+          <h2 class="section-title">Featured Book Listings</h2>
+        </div>
+        <a href="{% url 'book_list' %}?availability=Available" class="btn btn-sage btn-sm">View All Available</a>
+      </div>
+
+      {% if featured_books %}
+        <div class="books-grid">
+          {% for book in featured_books %}
+            <article class="book-card">
+              <div>
+                <div class="book-cover-frame">
+                  {% if book.cover_image %}
+                    <img class="book-cover" data-book-cover data-fallback="{% static 'books/images/book-placeholder.svg' %}" src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" loading="lazy" decoding="async">
+                  {% else %}
+                    <img class="book-cover" src="{% static 'books/images/book-placeholder.svg' %}" alt="Cover placeholder for {{ book.title }}" loading="lazy" decoding="async">
+                  {% endif %}
+                </div>
+                <div class="book-card-top">
+                  <span class="book-spine-tag">Edition {{ book.edition }}</span>
+                  <span class="status-badge badge-{{ book.availability|lower }}">{{ book.availability }}</span>
+                </div>
+                <h3 class="book-title">{{ book.title }}</h3>
+                <p class="book-author">by {{ book.author }}</p>
+                <div class="book-meta-list">
+                  <div class="meta-item">
+                    <span class="meta-label">ISBN</span>
+                    <span class="meta-value">{{ book.isbn }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Copies</span>
+                    <span class="meta-value">{{ book.copies }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="book-card-footer">
+                <span class="owner-chip">Shared by <strong>{{ book.owner.username }}</strong></span>
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View Details</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No Featured Books Yet</h3>
+          <p>Be the first community member to share an academic textbook or reference guide.</p>
+          <a href="{% url 'book_create' %}" class="btn btn-primary">List Your Book</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recently Added Books -->
+    <div class="section-block">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Fresh on the Shelf</div>
+          <h2 class="section-title">Recently Added Books</h2>
+        </div>
+        <a href="{% url 'book_list' %}" class="btn btn-secondary btn-sm">Explore Full Catalog</a>
+      </div>
+
+      {% if recent_books %}
+        <div class="books-grid">
+          {% for book in recent_books %}
+            <article class="book-card">
+              <div>
+                <div class="book-cover-frame">
+                  {% if book.cover_image %}
+                    <img class="book-cover" data-book-cover data-fallback="{% static 'books/images/book-placeholder.svg' %}" src="{{ book.cover_image.url }}" alt="Cover of {{ book.title }}" loading="lazy" decoding="async">
+                  {% else %}
+                    <img class="book-cover" src="{% static 'books/images/book-placeholder.svg' %}" alt="Cover placeholder for {{ book.title }}" loading="lazy" decoding="async">
+                  {% endif %}
+                </div>
+                <div class="book-card-top">
+                  <span class="book-spine-tag">Edition {{ book.edition }}</span>
+                  <span class="status-badge badge-{{ book.availability|lower }}">{{ book.availability }}</span>
+                </div>
+                <h3 class="book-title">{{ book.title }}</h3>
+                <p class="book-author">by {{ book.author }}</p>
+                <div class="book-meta-list">
+                  <div class="meta-item">
+                    <span class="meta-label">ISBN</span>
+                    <span class="meta-value">{{ book.isbn }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Copies</span>
+                    <span class="meta-value">{{ book.copies }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="book-card-footer">
+                <span class="owner-chip">Added {{ book.created_at|date:"M d, Y" }}</span>
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-sage btn-sm">View Details</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>No books have been listed yet. Start building the community library today.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

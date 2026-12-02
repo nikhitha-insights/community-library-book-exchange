@@ -1,0 +1,19 @@
+{% extends 'books/base.html' %}
+
+{% block title %}Access Denied — Community Library{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="empty-state" style="margin-top: 3rem;">
+    <div class="section-kicker" style="color: var(--danger);">403 Forbidden</div>
+    <h1>Permission Denied</h1>
+    <p>
+      Only the owner of <strong>&ldquo;{{ book.title }}&rdquo;</strong> can {{ action|default:"modify" }} this listing.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem;">
+      <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary">View Book Details</a>
+      <a href="{% url 'book_list' %}" class="btn btn-secondary">Back to Catalog</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

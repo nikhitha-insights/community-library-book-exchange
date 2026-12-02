@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" role="img" aria-labelledby="title">
+  <title id="title">Book cover placeholder</title>
+  <defs>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f8f4ec"/>
+      <stop offset="1" stop-color="#e8e0d1"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#315b45"/>
+      <stop offset="1" stop-color="#173a2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="480" rx="18" fill="url(#paper)"/>
+  <rect x="48" y="40" width="264" height="400" rx="12" fill="url(#cover)"/>
+  <path d="M75 40v400" stroke="#c3a76f" stroke-opacity=".7" stroke-width="3"/>
+  <path d="M110 154h150M110 176h120" stroke="#e8dfc7" stroke-linecap="round" stroke-opacity=".68" stroke-width="5"/>
+  <path d="M137 225c24-24 48-24 72 0v86c-24-24-48-24-72 0z" fill="none" stroke="#e8dfc7" stroke-linejoin="round" stroke-width="5"/>
+  <path d="M209 225c24-24 48-24 72 0v86c-24-24-48-24-72 0z" fill="none" stroke="#e8dfc7" stroke-linejoin="round" stroke-width="5"/>
+  <path d="M209 225v86" stroke="#e8dfc7" stroke-width="4"/>
+  <path d="M112 360h136" stroke="#c3a76f" stroke-linecap="round" stroke-width="4"/>
+</svg>
